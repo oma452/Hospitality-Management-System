@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel CRM Dashboard</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Hotel CRM Dashboard</h1>
+            <p>Manage guests, preferences, stays, and AI-powered offers</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="guests">All Guests</button>
+            <button class="tab-btn" data-tab="create-guest">Create Guest</button>
+            <button class="tab-btn" data-tab="preferences">Add Preferences</button>
+            <button class="tab-btn" data-tab="stays">Record Stay</button>
+            <button class="tab-btn" data-tab="offers">Manage Offers</button>
+        </nav>
+
+        <!-- Tab Content -->
+        <div class="content">
+            <!-- ALL GUESTS TAB -->
+            <div class="tab-content active" id="guests">
+                <div class="card">
+                    <div class="card-header">
+                        <h2>All Guests</h2>
+                        <button class="btn btn-primary" onclick="loadAllGuests()">Refresh</button>
+                    </div>
+                    <div id="guests-table-container">
+                        <div class="loading">Loading guests...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CREATE GUEST TAB -->
+            <div class="tab-content" id="create-guest">
+                <div class="card">
+                    <h2>Create New Guest</h2>
+                    <form id="create-guest-form" class="form">
+                        <div class="form-group">
+                            <label for="full_name">Full Name *</label>
+                            <input type="text" id="full_name" name="full_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email *</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone *</label>
+                            <input type="tel" id="phone" name="phone" required>
+                        </div>
+                        <button type="submit" class="btn btn-success">Create Guest</button>
+                    </form>
+                    <div id="create-guest-result" class="result"></div>
+                </div>
+            </div>
+
+            <!-- PREFERENCES TAB -->
+            <div class="tab-content" id="preferences">
+                <div class="card">
+                    <h2>Add/Update Guest Preferences</h2>
+                    <form id="preferences-form" class="form">
+                        <div class="form-group">
+                            <label for="pref_guest_id">Guest ID *</label>
+                            <input type="number" id="pref_guest_id" name="guest_id" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="room_type">Room Type</label>
+                            <select id="room_type" name="room_type">
+                                <option value="">Select...</option>
+                                <option value="Standard">Standard</option>
+                                <option value="Deluxe">Deluxe</option>
+                                <option value="Suite">Suite</option>
+                                <option value="Presidential">Presidential</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="bed_type">Bed Type</label>
+                            <select id="bed_type" name="bed_type">
+                                <option value="">Select...</option>
+                                <option value="Single">Single</option>
+                                <option value="Double">Double</option>
+                                <option value="Queen">Queen</option>
+                                <option value="King">King</option>
+                            </select>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label>
+                                <input type="checkbox" id="likes_spa" name="likes_spa">
+                                Likes Spa Services
+                            </label>
+                        </div>
+                        <div class="form-group checkbox-group">
+                            <label>
+                                <input type="checkbox" id="likes_dining" name="likes_dining">
+                                Likes Dining
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label for="notes">Notes</label>
+                            <textarea id="notes" name="notes" rows="4"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success">Save Preferences</button>
+                    </form>
+                    <div id="preferences-result" class="result"></div>
+                </div>
+            </div>
+
+            <!-- STAYS TAB -->
+            <div class="tab-content" id="stays">
+                <div class="card">
+                    <h2>Record Guest Stay</h2>
+                    <form id="stays-form" class="form">
+                        <div class="form-group">
+                            <label for="stay_guest_id">Guest ID *</label>
+                            <input type="number" id="stay_guest_id" name="guest_id" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="stay_room_type">Room Type *</label>
+                            <select id="stay_room_type" name="room_type" required>
+                                <option value="">Select...</option>
+                                <option value="Standard">Standard</option>
+                                <option value="Deluxe">Deluxe</option>
+                                <option value="Suite">Suite</option>
+                                <option value="Presidential">Presidential</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="nights">Number of Nights *</label>
+                            <input type="number" id="nights" name="nights" min="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="total_spent">Total Spent ($) *</label>
+                            <input type="number" id="total_spent" name="total_spent" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="check_in">Check-in Date *</label>
+                            <input type="date" id="check_in" name="check_in" required>
+                        </div>
+                        <button type="submit" class="btn btn-success">Record Stay</button>
+                    </form>
+                    <div id="stays-result" class="result"></div>
+                </div>
+            </div>
+
+            <!-- OFFERS TAB -->
+            <div class="tab-content" id="offers">
+                <div class="card">
+                    <h2>Generate AI Offer</h2>
+                    <form id="generate-offer-form" class="form">
+                        <div class="form-group">
+                            <label for="offer_guest_id">Guest ID *</label>
+                            <input type="number" id="offer_guest_id" name="guest_id" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Generate AI Offer</button>
+                    </form>
+                    <div id="generate-offer-result" class="result"></div>
+                </div>
+
+                <div class="card">
+                    <h2>View Guest Offers</h2>
+                    <form id="view-offers-form" class="form">
+                        <div class="form-group">
+                            <label for="view_offer_guest_id">Guest ID *</label>
+                            <input type="number" id="view_offer_guest_id" name="guest_id" required>
+                        </div>
+                        <button type="submit" class="btn btn-secondary">Load Offers</button>
+                    </form>
+                    <div id="view-offers-result" class="result"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

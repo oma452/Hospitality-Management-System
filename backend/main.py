@@ -1,0 +1,163 @@
+import os
+import crud
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException
+from models import Guest, Preference, Stay
+from personalizer import generate_offer
+
+
+
+app = FastAPI(title="Hospitality CRM API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+# Path to frontend folder
+FRONTEND_PATH = os.path.join(os.path.dirname(__file__), "..", "frontend")
+
+app.mount("/static", StaticFiles(directory=FRONTEND_PATH), name="static")
+
+@app.get("/")
+def read_index():
+    return FileResponse(os.path.join(FRONTEND_PATH, "index.html"))
+
+
+
+
+
+
+# ========== GUESTS ==========
+@app.post("/guests")
+def create_guest(guest: Guest):
+    guest_id = crud.create_guest(
+        guest.full_name,
+        guest.email,
+        guest.phone
+    )
+    return {"message": "Guest created", "guest_id": guest_id}
+
+
+@app.get("/guests/{guest_id}")
+def get_guest(guest_id: int):
+    data = crud.get_guest_by_id(guest_id)
+    if not data:
+        raise HTTPException(404, "Guest not found")
+    return data
+
+
+@app.get("/guests/")
+def get_all_guests():
+    """
+    Fetch all guests stored in the database
+    """
+    data = crud.get_all_guests()
+    return data
+
+
+
+
+@app.post("/guests/{guest_id}/preferences")
+def add_or_update_preferences(guest_id: int, pref: Preference):
+    # 1. Check if guest exists
+    guest = crud.get_guest_by_id(guest_id)
+    if not guest:
+        raise HTTPException(status_code=404, detail="Guest not found")
+
+    # 2. Add or update preferences
+    crud.add_or_update_preferences(
+        guest_id=guest_id,
+        room_type=pref.room_type,
+        bed_type=pref.bed_type,
+        likes_spa=pref.likes_spa,
+        likes_dining=pref.likes_dining,
+        notes=pref.notes
+    )
+
+    return {"message": "Preferences added or updated successfully"}
+
+
+
+
+
+
+# ========== STAYS ==========
+@app.post("/stays")
+def add_stay(stay: Stay):
+    crud.record_stay(
+        stay.guest_id,
+        stay.room_type,
+        stay.nights,
+        stay.total_spent,
+        stay.check_in
+    )
+    return {"message": "Stay recorded"}
+
+
+
+
+# ========== OFFERS ==========
+@app.get("/guests/{guest_id}/offers")
+def get_offers(guest_id: int):
+    offers = crud.get_offers_for_guest(guest_id)
+    return {"guest_id": guest_id, "offers": offers}
+
+
+
+
+
+
+
+# ================= AI PERSONALIZED OFFER =================
+@app.post("/guests/{guest_id}/generate-offer")
+def generate_guest_offer(guest_id: int):
+    # 1. Fetch guest from DB
+    guest = crud.get_guest_by_id(guest_id)
+    if not guest:
+        raise HTTPException(status_code=404, detail="Guest not found")
+    
+    # 2. Fetch preferences
+    preferences = crud.get_preferences(guest_id)
+
+    # Build preferences into a friendly dict
+    prefs = {
+        "preferred_room_type": preferences["room_type"],
+        "preferred_bed_type": preferences["bed_type"],
+        "likes_spa": preferences["likes_spa"],
+        "likes_dining": preferences["likes_dining"],
+        "notes": preferences["notes"]
+    }
+
+    # 3. Prepare AI payload
+    guest_payload = {
+        "name": guest["full_name"],
+        "loyalty": guest["loyalty_tier"],
+        "avg_spend": 200,
+        "preferences": prefs,
+        "season": "Winter"
+    }
+
+    # 4. Generate offer using Azure AI
+    ai_offer = generate_offer(guest_payload)
+
+    offer_text = ai_offer.get("description", "Special offer for you!")
+    valid_until = ai_offer.get("valid_until")
+
+    # 5. Save the offer in DB
+    crud.save_offer(
+        guest_id=guest_id,
+        offer_text=offer_text,
+        valid_until=valid_until
+    )
+
+    return {
+        "guest_id": guest_id,
+        "ai_offer": ai_offer,
+        "stored": True
+    }
+
