@@ -1,5 +1,5 @@
 // API Base URL - Update this to match your FastAPI server
-const API_BASE_URL = '';
+const API_BASE_URL = 'https://crm-backend-app-cagjbfexdfdqh8g8.germanywestcentral-01.azurewebsites.net';
 
 // User session storage
 let currentUser = null;
