@@ -2,6 +2,61 @@ from db import get_connection
 from datetime import timedelta
 from datetime import datetime
 from personalizer import generate_offer
+from password import hash_password, verify_password
+
+
+
+# ========== Login ==========
+def create_user(email, password, role):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    # Check if email exists
+    cursor.execute("SELECT 1 FROM Users WHERE Email = ?", email)
+    if cursor.fetchone():
+        conn.close()
+        raise Exception("User already exists")
+
+    password_hash = hash_password(password)
+
+    cursor.execute("""
+        INSERT INTO Users (Email, PasswordHash, Role)
+        VALUES (?, ?, ?)
+    """, (email, password_hash, role))
+
+    conn.commit()
+    conn.close()
+
+
+
+
+def authenticate_user(email: str, password: str):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT UserID, Email, PasswordHash, Role
+        FROM Users
+        WHERE Email = ?
+    """, email)
+
+    user = cursor.fetchone()
+    conn.close()
+
+    if not user:
+        return None
+
+    user_id, email, password_hash, role = user
+
+    if not verify_password(password, password_hash):
+        return None
+
+    return {
+        "user_id": user_id,
+        "email": email,
+        "role": role
+    }
+
 
 # ========== GUEST ==========
 def create_guest(full_name, email, phone):

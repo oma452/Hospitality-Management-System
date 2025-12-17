@@ -4,9 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from fastapi import FastAPI, HTTPException
-from models import Guest, Preference, Stay
+from models import Guest, Preference, Stay, LoginRequest, CreateUserRequest
 from personalizer import generate_offer
-
 
 
 app = FastAPI(title="Hospitality CRM API")
@@ -27,6 +26,47 @@ app.mount("/static", StaticFiles(directory=FRONTEND_PATH), name="static")
 def read_index():
     return FileResponse(os.path.join(FRONTEND_PATH, "index.html"))
 
+
+
+# ========== Login ==========
+
+@app.post("/users")
+def create_user_endpoint(user: CreateUserRequest):
+    try:
+        crud.create_user(
+            email=user.email,
+            password=user.password,
+            role=user.role
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=400,
+            detail="User already exists or invalid data"
+        )
+
+    return {
+        "message": "User created successfully",
+        "email": user.email,
+        "role": user.role
+    }
+
+
+
+
+@app.post("/login")
+def login(request: LoginRequest):
+    user = crud.authenticate_user(request.email, request.password)
+
+    if not user:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password"
+        )
+
+    return {
+        "message": "Login successful",
+        "user": user
+    }
 
 
 

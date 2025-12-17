@@ -1,6 +1,12 @@
 // API Base URL - Update this to match your FastAPI server
 const API_BASE_URL = 'http://localhost:8000';
 
+// User session storage
+let currentUser = null;
+
+
+
+
 // ==================== UTILITY FUNCTIONS ====================
 function showResult(elementId, message, type) {
     const el = document.getElementById(elementId);
@@ -14,8 +20,90 @@ function showError(elementId, error) {
     showResult(elementId, `Error: ${message}`, 'error');
 }
 
+
+// ==================== AUTHENTICATION ====================
+async function handleLogin(e) {
+    e.preventDefault();
+    const formData = new FormData(e.target);
+    const data = {
+        email: formData.get('email'),
+        password: formData.get('password')
+    };
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            throw error;
+        }
+
+        const result = await response.json();
+        currentUser = result.user;
+        
+        // Store user info in sessionStorage
+        sessionStorage.setItem('user', JSON.stringify(result.user));
+        
+        // Show dashboard
+        showDashboard();
+    } catch (error) {
+        showError('login-error', error);
+    }
+}
+
+function showDashboard() {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('dashboard').style.display = 'block';
+    
+    // Update user name in header
+    if (currentUser) {
+        document.getElementById('user-name').textContent = `Welcome, ${currentUser.full_name || currentUser.email}!`;
+    }
+    
+    // Make sure the "All Guests" tab is active
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+    
+    document.querySelector('[data-tab="guests"]').classList.add('active');
+    document.getElementById('guests').classList.add('active');
+    
+    // Automatically load all guests
+    loadAllGuests();
+}
+
+function logout() {
+    currentUser = null;
+    sessionStorage.removeItem('user');
+    
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('dashboard').style.display = 'none';
+    
+    // Reset login form
+    document.getElementById('login-form').reset();
+    document.getElementById('login-error').classList.remove('show');
+}
+
+// Check if user is already logged in
+function checkAuth() {
+    const storedUser = sessionStorage.getItem('user');
+    if (storedUser) {
+        currentUser = JSON.parse(storedUser);
+        // Delay showing dashboard to ensure DOM is ready
+        setTimeout(() => {
+            showDashboard();
+        }, 100);
+    }
+}
+
 // ==================== TAB NAVIGATION ====================
 document.addEventListener('DOMContentLoaded', () => {
+    // Check authentication on page load
+    checkAuth();
+
     // Tab switching
     const tabBtns = document.querySelectorAll('.tab-btn');
     const tabContents = document.querySelectorAll('.tab-content');
@@ -37,23 +125,30 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Form submissions
+    document.getElementById('login-form').addEventListener('submit', handleLogin);
     document.getElementById('create-guest-form').addEventListener('submit', handleCreateGuest);
     document.getElementById('preferences-form').addEventListener('submit', handleAddPreferences);
     document.getElementById('stays-form').addEventListener('submit', handleRecordStay);
     document.getElementById('generate-offer-form').addEventListener('submit', handleGenerateOffer);
     document.getElementById('view-offers-form').addEventListener('submit', handleViewOffers);
-
-    // Initial load
-    loadAllGuests();
 });
+
 
 // ==================== GUESTS ====================
 async function loadAllGuests() {
     const container = document.getElementById('guests-table-container');
+    
+    // Check if container exists (DOM might not be ready)
+    if (!container) {
+        console.warn('Guest table container not found, retrying...');
+        setTimeout(loadAllGuests, 100);
+        return;
+    }
+    
     container.innerHTML = '<div class="loading">Loading guests...</div>';
 
     try {
-        const response = await fetch(`/guests/`);
+        const response = await fetch(`${API_BASE_URL}/guests/`);
         if (!response.ok) throw new Error('Failed to fetch guests');
         
         const guests = await response.json();
@@ -80,6 +175,7 @@ async function loadAllGuests() {
                         ${guests.map(g => {
                             const loyaltyTier = g.loyalty_tier || 'Bronze';
                             const tierClass = loyaltyTier.toLowerCase();
+                            const dateJoined = g.date_joined || 'N/A';
                             return `
                             <tr>
                                 <td>${g.guest_id}</td>
@@ -87,7 +183,7 @@ async function loadAllGuests() {
                                 <td>${g.email}</td>
                                 <td>${g.phone}</td>
                                 <td><span class="badge badge-${tierClass}">${loyaltyTier}</span></td>
-                                <td>${g.date_joined}</td>
+                                <td>${dateJoined}</td>
                             </tr>
                             `;
                         }).join('')}
@@ -111,7 +207,7 @@ async function handleCreateGuest(e) {
     };
 
     try {
-        const response = await fetch(`/guests`, {
+        const response = await fetch(`${API_BASE_URL}/guests`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
@@ -149,7 +245,7 @@ async function handleAddPreferences(e) {
     };
 
     try {
-        const response = await fetch(`/guests/${guestId}/preferences`, {
+        const response = await fetch(`${API_BASE_URL}/guests/${guestId}/preferences`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
@@ -185,7 +281,7 @@ async function handleRecordStay(e) {
     };
 
     try {
-        const response = await fetch(`/stays`, {
+        const response = await fetch(`${API_BASE_URL}/stays`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data)
@@ -218,7 +314,7 @@ async function handleGenerateOffer(e) {
     resultDiv.className = 'result show info';
 
     try {
-        const response = await fetch(`/guests/${guestId}/generate-offer`, {
+        const response = await fetch(`${API_BASE_URL}/guests/${guestId}/generate-offer`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' }
         });
@@ -260,7 +356,7 @@ async function handleViewOffers(e) {
     resultDiv.className = 'result show info';
 
     try {
-        const response = await fetch(`/guests/${guestId}/offers`);
+        const response = await fetch(`${API_BASE_URL}/guests/${guestId}/offers`);
 
         if (!response.ok) {
             const error = await response.json();

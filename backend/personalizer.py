@@ -1,6 +1,7 @@
-import os
-from dotenv import load_dotenv
-from openai import AzureOpenAI
+import os 
+from dotenv import load_dotenv 
+from openai import AzureOpenAI 
+
 
 load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), ".env"))
 
@@ -9,12 +10,16 @@ AI_KEY = os.getenv("AZURE_AI_KEY")
 AI_MODEL = os.getenv("AZURE_AI_MODEL")
 AI_API_VERSION = os.getenv("AZURE_AI_API_VERSION")
 
+
+
 # FIXED CLIENT FOR AZURE AI
 client = AzureOpenAI(
     api_key=AI_KEY,
     azure_endpoint=AI_ENDPOINT,
     api_version=AI_API_VERSION
 )
+
+
 
 
 def generate_offer(guest: dict) -> dict:

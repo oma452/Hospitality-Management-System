@@ -1,6 +1,19 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 from typing import Optional, List
 from datetime import date
+
+
+
+class CreateUserRequest(BaseModel):
+    email: EmailStr
+    password: str
+    role: str
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+    
 
 class Guest(BaseModel):
     full_name: str
