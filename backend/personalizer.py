@@ -11,14 +11,12 @@ AI_MODEL = os.getenv("AZURE_AI_MODEL")
 AI_API_VERSION = os.getenv("AZURE_AI_API_VERSION")
 
 
-
 # FIXED CLIENT FOR AZURE AI
 client = AzureOpenAI(
     api_key=AI_KEY,
     azure_endpoint=AI_ENDPOINT,
     api_version=AI_API_VERSION
 )
-
 
 
 

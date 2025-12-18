@@ -1,6 +1,5 @@
 from db import get_connection
-from datetime import timedelta
-from datetime import datetime
+from datetime import timedelta, datetime
 from personalizer import generate_offer
 from password import hash_password, verify_password
 
@@ -59,15 +58,21 @@ def authenticate_user(email: str, password: str):
 
 
 # ========== GUEST ==========
-def create_guest(full_name, email, phone):
+def create_guest(full_name, email, phone, loyalty_tier):
     conn = get_connection()
     cursor = conn.cursor()
 
     cursor.execute("""
-        INSERT INTO Guests(FullName, Email, Phone, DateJoined)
+        INSERT INTO Guests (FullName, Email, Phone, LoyaltyTier, DateJoined)
         OUTPUT INSERTED.GuestID
-        VALUES (?, ?, ?, ?)
-    """, (full_name, email, phone, datetime.now().date()))
+        VALUES (?, ?, ?, ?, ?)
+    """, (
+        full_name,
+        email,
+        phone,
+        loyalty_tier,
+        datetime.now()
+    ))
 
     guest_id = cursor.fetchone()[0]
 
@@ -75,6 +80,7 @@ def create_guest(full_name, email, phone):
     conn.close()
 
     return guest_id
+
 
 
 
@@ -124,7 +130,7 @@ def get_all_guests():
             "email": r[2],
             "phone": r[3],
             "loyalty_tier": r[4],
-            "date_joined": r[5].strftime("%Y-%m-%d") if r[5] else None  # FIX HERE
+            "date_joined": r[5].strftime("%Y-%m-%d") if r[5] else None
         }
         for r in rows
     ]
@@ -195,16 +201,60 @@ def record_stay(guest_id, room_type, nights, total_spent, check_in):
     conn = get_connection()
     cursor = conn.cursor()
 
-    # Calculate check-out date
+    #  Calculate check-out date
     check_out = check_in + timedelta(days=int(nights))
 
+    #  Insert stay
     cursor.execute("""
-        INSERT INTO PastStays(GuestID, RoomType, CheckIn, CheckOut, TotalSpent)
+        INSERT INTO PastStays (GuestID, RoomType, CheckIn, CheckOut, TotalSpent)
         VALUES (?, ?, ?, ?, ?)
     """, (guest_id, room_type, check_in, check_out, total_spent))
 
+    #  Calculate lifetime spend
+    cursor.execute("""
+        SELECT SUM(TotalSpent)
+        FROM PastStays
+        WHERE GuestID = ?
+    """, (guest_id,))
+
+    total_lifetime_spent = cursor.fetchone()[0] or 0
+
+    #  Determine loyalty tier
+    if total_lifetime_spent >= 5000:
+        loyalty_tier = "Gold"
+    elif total_lifetime_spent >= 1000:
+        loyalty_tier = "Silver"
+    else:
+        loyalty_tier = "Bronze"
+
+    #  Update guest loyalty tier
+    cursor.execute("""
+        UPDATE Guests
+        SET LoyaltyTier = ?
+        WHERE GuestID = ?
+    """, (loyalty_tier, guest_id))
+
     conn.commit()
     conn.close()
+
+
+
+def get_guest_avg_spend(guest_id: int):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT 
+            COALESCE(AVG(TotalSpent), 0)
+        FROM PastStays
+        WHERE GuestID = ?
+    """, (guest_id,))
+
+    avg_spend = cursor.fetchone()[0]
+
+    conn.close()
+    return float(avg_spend)
+
 
 
 

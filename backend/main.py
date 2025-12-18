@@ -24,7 +24,7 @@ app.mount("/static", StaticFiles(directory=FRONTEND_PATH), name="static")
 
 @app.get("/")
 def read_index():
-    return FileResponse(os.path.join(FRONTEND_PATH, "index.html"))
+    return FileResponse(os.path.join(FRONTEND_PATH, "login.html"))
 
 
 
@@ -70,17 +70,16 @@ def login(request: LoginRequest):
 
 
 
-
-
 # ========== GUESTS ==========
 @app.post("/guests")
 def create_guest(guest: Guest):
     guest_id = crud.create_guest(
         guest.full_name,
         guest.email,
-        guest.phone
+        guest.phone,
+        loyalty_tier=guest.loyalty_tier
     )
-    return {"message": "Guest created", "guest_id": guest_id}
+    return {"message": "Guest created", "guest_id": guest_id, "loyalty_tier": guest.loyalty_tier}
 
 
 @app.get("/guests/{guest_id}")
@@ -124,8 +123,6 @@ def add_or_update_preferences(guest_id: int, pref: Preference):
 
 
 
-
-
 # ========== STAYS ==========
 @app.post("/stays")
 def add_stay(stay: Stay):
@@ -150,21 +147,25 @@ def get_offers(guest_id: int):
 
 
 
-
-
-
 # ================= AI PERSONALIZED OFFER =================
 @app.post("/guests/{guest_id}/generate-offer")
 def generate_guest_offer(guest_id: int):
-    # 1. Fetch guest from DB
     guest = crud.get_guest_by_id(guest_id)
     if not guest:
         raise HTTPException(status_code=404, detail="Guest not found")
-    
-    # 2. Fetch preferences
-    preferences = crud.get_preferences(guest_id)
 
-    # Build preferences into a friendly dict
+    DEFAULT_PREFERENCES = {
+        "room_type": "Standard",
+        "bed_type": "Queen",
+        "likes_spa": False,
+        "likes_dining": False,
+        "notes": ""
+    }
+
+    preferences = crud.get_preferences(guest_id)
+    if not preferences:
+        preferences = DEFAULT_PREFERENCES
+
     prefs = {
         "preferred_room_type": preferences["room_type"],
         "preferred_bed_type": preferences["bed_type"],
@@ -173,22 +174,21 @@ def generate_guest_offer(guest_id: int):
         "notes": preferences["notes"]
     }
 
-    # 3. Prepare AI payload
+    avg_spend = crud.get_guest_avg_spend(guest_id)
+
     guest_payload = {
         "name": guest["full_name"],
         "loyalty": guest["loyalty_tier"],
-        "avg_spend": 200,
+        "avg_spend": avg_spend,
         "preferences": prefs,
         "season": "Winter"
     }
 
-    # 4. Generate offer using Azure AI
     ai_offer = generate_offer(guest_payload)
 
     offer_text = ai_offer.get("description", "Special offer for you!")
     valid_until = ai_offer.get("valid_until")
 
-    # 5. Save the offer in DB
     crud.save_offer(
         guest_id=guest_id,
         offer_text=offer_text,
@@ -197,7 +197,9 @@ def generate_guest_offer(guest_id: int):
 
     return {
         "guest_id": guest_id,
+        "preferences_used": "default" if preferences == DEFAULT_PREFERENCES else "user_defined",
         "ai_offer": ai_offer,
         "stored": True
     }
+
 

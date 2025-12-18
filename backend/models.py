@@ -19,6 +19,7 @@ class Guest(BaseModel):
     full_name: str
     email: str
     phone: Optional[str] = None
+    loyalty_tier: Optional[str] = "Bronze"
 
 class Preference(BaseModel):
     room_type: str = None
