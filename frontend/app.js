@@ -1,6 +1,6 @@
 // ==================== CONFIGURATION ====================
 // IMPORTANT: Update this URL to your Azure App Service URL
-const API_BASE_URL = 'http://localhost:8000';
+const API_BASE_URL = 'https://crm-backend-app-cagjbfexdfdqh8g8.germanywestcentral-01.azurewebsites.net';
 
 // ==================== STATE MANAGEMENT ====================
 let currentUser = null;
