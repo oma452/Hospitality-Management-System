@@ -6,6 +6,7 @@ from fastapi.responses import FileResponse
 from fastapi import FastAPI, HTTPException
 from models import Guest, Preference, Stay, LoginRequest, CreateUserRequest
 from personalizer import generate_offer
+from datetime import datetime
 
 
 app = FastAPI(title="Hospitality CRM API")
@@ -186,11 +187,13 @@ def generate_guest_offer(guest_id: int):
 
     offer_text = ai_offer.get("description", "Special offer for you!")
     valid_until = ai_offer.get("valid_until")
-
+    created_at = datetime.now()
+    
     crud.save_offer(
         guest_id=guest_id,
         offer_text=offer_text,
-        valid_until=valid_until
+        valid_until=valid_until,
+        created_at=created_at
     )
 
     return {

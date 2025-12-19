@@ -1,5 +1,6 @@
 from openai import AzureOpenAI
 from keyvault import get_secret
+from datetime import datetime
 
 AI_ENDPOINT = get_secret("AZURE-AI-ENDPOINT")
 AI_KEY = get_secret("AZURE-AI-KEY")
@@ -13,7 +14,7 @@ client = AzureOpenAI(
     api_version=AI_API_VERSION
 )
 
-
+today_str = datetime.now().strftime("%b %d, %Y")
 
 def generate_offer(guest: dict) -> dict:
     import json
@@ -31,9 +32,10 @@ The JSON schema must be:
     "offer_title": "",
     "description": "",
     "discount_value": "",
-    "valid_until": "",
+    "valid_until": "", # Must be exactly 7 days after {today_str}'
     "reasons": []
 }}
+For valid_until date, use exactly 7 days from today in the format 'Dec 20, 2025'.
 """
 
     response = client.chat.completions.create(

@@ -259,15 +259,15 @@ def get_guest_avg_spend(guest_id: int):
 
 
 
-def save_offer(guest_id, offer_text, valid_until):
+def save_offer(guest_id, offer_text, valid_until, created_at):
     conn = get_connection()
     cursor = conn.cursor()
 
     cursor.execute("""
-        INSERT INTO Offers (GuestID, OfferText, ValidUntil)
+        INSERT INTO Offers (GuestID, OfferText, CreatedAt, ValidUntil)
         OUTPUT INSERTED.OfferID
-        VALUES (?, ?, ?)
-    """, (guest_id, offer_text, valid_until))
+        VALUES (?, ?, ?, ?)
+    """, (guest_id, offer_text, created_at, valid_until))
 
     offer_id = cursor.fetchone()[0]
 
