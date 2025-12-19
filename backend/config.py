@@ -1,11 +1,5 @@
-import os
+import pyodbc
+from db import get_sql_connection_string
 
-SQL_CONNECTION_STRING = (
-    "Driver={ODBC Driver 17 for SQL Server};"
-    "Server=hotelcrm-sqlserver.database.windows.net;"
-    "Database=hotelcrm-db;"
-    "Uid=crmadmin;"
-    "Pwd=Ahmed@2004;"
-    "Encrypt=yes;"
-    "TrustServerCertificate=no;"
-)
+def get_connection():
+    return pyodbc.connect(get_sql_connection_string())

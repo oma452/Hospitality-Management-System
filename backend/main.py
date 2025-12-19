@@ -27,7 +27,6 @@ def read_index():
     return FileResponse(os.path.join(FRONTEND_PATH, "login.html"))
 
 
-
 # ========== Login ==========
 
 @app.post("/users")
@@ -143,7 +142,6 @@ def add_stay(stay: Stay):
 def get_offers(guest_id: int):
     offers = crud.get_offers_for_guest(guest_id)
     return {"guest_id": guest_id, "offers": offers}
-
 
 
 

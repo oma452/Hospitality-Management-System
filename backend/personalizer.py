@@ -1,17 +1,12 @@
-import os 
-from dotenv import load_dotenv 
-from openai import AzureOpenAI 
+from openai import AzureOpenAI
+from keyvault import get_secret
+
+AI_ENDPOINT = get_secret("AZURE-AI-ENDPOINT")
+AI_KEY = get_secret("AZURE-AI-KEY")
+AI_MODEL = get_secret("AZURE-AI-MODEL")
+AI_API_VERSION = get_secret("AZURE-AI-API-VERSION")
 
 
-load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), ".env"))
-
-AI_ENDPOINT = os.getenv("AZURE_AI_ENDPOINT")
-AI_KEY = os.getenv("AZURE_AI_KEY")
-AI_MODEL = os.getenv("AZURE_AI_MODEL")
-AI_API_VERSION = os.getenv("AZURE_AI_API_VERSION")
-
-
-# FIXED CLIENT FOR AZURE AI
 client = AzureOpenAI(
     api_key=AI_KEY,
     azure_endpoint=AI_ENDPOINT,

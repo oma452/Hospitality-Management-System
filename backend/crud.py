@@ -277,10 +277,8 @@ def save_offer(guest_id, offer_text, valid_until):
     return offer_id
 
 
-
-
 # ========== OFFERS ==========
-def get_offers_for_guest(guest_id: int):    #TODO: fallback for no offers found
+def get_offers_for_guest(guest_id: int):
     conn = get_connection()
     cursor = conn.cursor()
 

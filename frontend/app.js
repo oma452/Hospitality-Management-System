@@ -2,6 +2,7 @@
 // IMPORTANT: Update this URL to your Azure App Service URL
 const API_BASE_URL = 'https://crm-backend-app-cagjbfexdfdqh8g8.germanywestcentral-01.azurewebsites.net';
 
+
 // ==================== STATE MANAGEMENT ====================
 let currentUser = null;
 let currentGuestId = null;
@@ -9,7 +10,7 @@ let currentGuestId = null;
 // ==================== UTILITY FUNCTIONS ====================
 function showNotification(message, type = 'success') {
     const notification = document.createElement('div');
-    notification.className = `alert alert-${type}`;
+    notification.className = `alert alert-${type}`;3
     notification.textContent = message;
     notification.style.cssText = 'position: fixed; top: 20px; right: 20px; z-index: 2000; min-width: 300px;';
     document.body.appendChild(notification);
