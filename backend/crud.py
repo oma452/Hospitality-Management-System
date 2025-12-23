@@ -27,8 +27,6 @@ def create_user(email, password, role):
     conn.close()
 
 
-
-
 def authenticate_user(email: str, password: str):
     conn = get_connection()
     cursor = conn.cursor()
@@ -82,8 +80,6 @@ def create_guest(full_name, email, phone, loyalty_tier):
     return guest_id
 
 
-
-
 def get_guest_by_id(guest_id):
     conn = get_connection()
     cursor = conn.cursor()
@@ -110,8 +106,6 @@ def get_guest_by_id(guest_id):
     }
 
 
-
-
 def get_all_guests():
     conn = get_connection()
     cursor = conn.cursor()
@@ -134,7 +128,6 @@ def get_all_guests():
         }
         for r in rows
     ]
-
 
 
 # ========== PREFERENCES ==========
@@ -167,8 +160,6 @@ def add_or_update_preferences(guest_id, room_type, bed_type, likes_spa, likes_di
 
     conn.commit()
     conn.close()
-
-
 
 
 def get_preferences(guest_id):
@@ -254,9 +245,6 @@ def get_guest_avg_spend(guest_id: int):
 
     conn.close()
     return float(avg_spend)
-
-
-
 
 
 def save_offer(guest_id, offer_text, valid_until, created_at):

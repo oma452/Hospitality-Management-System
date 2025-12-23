@@ -3,7 +3,6 @@ from typing import Optional, List
 from datetime import date
 
 
-
 class CreateUserRequest(BaseModel):
     email: EmailStr
     password: str

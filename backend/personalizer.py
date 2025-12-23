@@ -1,3 +1,4 @@
+import json
 from openai import AzureOpenAI
 from keyvault import get_secret
 from datetime import datetime
@@ -17,7 +18,6 @@ client = AzureOpenAI(
 today_str = datetime.now().strftime("%b %d, %Y")
 
 def generate_offer(guest: dict) -> dict:
-    import json
 
     prompt = f"""
 You are an AI model generating personalized offers for a hotel CRM.
@@ -46,7 +46,7 @@ JSON schema:
 
 DATE RULES:
 - "valid_until" must be exactly 7 days from today.
-- Use the format: "Dec 20, 2025".
+- Use the format: "Month day, year".
 """
 
     response = client.chat.completions.create(

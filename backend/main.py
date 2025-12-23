@@ -29,7 +29,6 @@ def read_index():
 
 
 # ========== Login ==========
-
 @app.post("/users")
 def create_user_endpoint(user: CreateUserRequest):
     try:
@@ -52,7 +51,6 @@ def create_user_endpoint(user: CreateUserRequest):
 
 
 
-
 @app.post("/login")
 def login(request: LoginRequest):
     user = crud.authenticate_user(request.email, request.password)
@@ -67,7 +65,6 @@ def login(request: LoginRequest):
         "message": "Login successful",
         "user": user
     }
-
 
 
 # ========== GUESTS ==========
@@ -99,8 +96,6 @@ def get_all_guests():
     return data
 
 
-
-
 @app.post("/guests/{guest_id}/preferences")
 def add_or_update_preferences(guest_id: int, pref: Preference):
     # 1. Check if guest exists
@@ -121,8 +116,6 @@ def add_or_update_preferences(guest_id: int, pref: Preference):
     return {"message": "Preferences added or updated successfully"}
 
 
-
-
 # ========== STAYS ==========
 @app.post("/stays")
 def add_stay(stay: Stay):
@@ -136,14 +129,11 @@ def add_stay(stay: Stay):
     return {"message": "Stay recorded"}
 
 
-
-
 # ========== OFFERS ==========
 @app.get("/guests/{guest_id}/offers")
 def get_offers(guest_id: int):
     offers = crud.get_offers_for_guest(guest_id)
     return {"guest_id": guest_id, "offers": offers}
-
 
 
 # ================= AI PERSONALIZED OFFER =================
