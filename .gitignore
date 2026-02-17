@@ -13,3 +13,5 @@ __pycache__/
 .vscode/
 .idea/
 .DS_Store
+
+master_crm-backend-app.yml
