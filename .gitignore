@@ -1,16 +1,24 @@
-# Virtual environment
-venv/
-
 # Environment variables
 .env
-backend/.env
+.env.*
 
-# Python cache
+# Python environments
+venv/
+.venv/
+env/
+ENV/
+backend/venv/
+backend/.venv/
+
+# Python cache / build output
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+.pytest_cache/
 
 # IDE / OS
 .vscode/
+backend/.vscode/
 .idea/
 .DS_Store
 
