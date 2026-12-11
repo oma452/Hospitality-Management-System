@@ -17,7 +17,6 @@ This project is designed for hotel operations teams that need a lightweight inte
 The frontend is served directly by the backend, so the app can be run as a single service.
 
 > **Team project.** Forked from [PizzaStev3/Hospitality-Management-System](https://github.com/PizzaStev3/Hospitality-Management-System).
-> **My part:** _TODO (Omar): one line on what you built here._
 
 ## Features
 
